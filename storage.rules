@@ -1,0 +1,231 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // ========================================
+    // USER CONTENT
+    // ========================================
+    // User profile images and health-related uploads
+    match /users/{userId}/{allPaths=**} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // User health documents and reports
+    match /users/{userId}/health_documents/{allPaths=**} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // User period tracking images (if any)
+    match /users/{userId}/period_tracking/{allPaths=**} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // User mood tracking images (if any)
+    match /users/{userId}/mood_tracking/{allPaths=**} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // User symptom photos (if any)
+    match /users/{userId}/symptoms/{allPaths=**} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // ========================================
+    // VENDOR CONTENT
+    // ========================================
+    // Vendor product images and business-related uploads
+    match /vendors/{vendorId}/{allPaths=**} {
+      allow read: if true; // Anyone can view vendor product images
+      allow write: if request.auth != null && request.auth.uid == vendorId;
+    }
+    
+    // Vendor product images specifically
+    match /vendors/{vendorId}/products/{allPaths=**} {
+      allow read: if true; // Anyone can view product images
+      allow write: if request.auth != null && request.auth.uid == vendorId;
+    }
+    
+    // Vendor business documents
+    match /vendors/{vendorId}/documents/{allPaths=**} {
+      allow read: if request.auth != null && request.auth.uid == vendorId;
+      allow write: if request.auth != null && request.auth.uid == vendorId;
+    }
+    
+    // Vendor profile images
+    match /vendors/{vendorId}/profile/{allPaths=**} {
+      allow read: if true; // Anyone can view vendor profile images
+      allow write: if request.auth != null && request.auth.uid == vendorId;
+    }
+    
+    // ========================================
+    // DELIVERY PARTNER CONTENT
+    // ========================================
+    // Delivery partner profile images
+    match /delivery_partners/{partnerId}/{allPaths=**} {
+      allow read: if request.auth != null; // Authenticated users can view
+      allow write: if request.auth != null && request.auth.uid == partnerId;
+    }
+    
+    // Delivery partner profile images specifically
+    match /delivery_partners/{partnerId}/profile/{allPaths=**} {
+      allow read: if request.auth != null; // Authenticated users can view
+      allow write: if request.auth != null && request.auth.uid == partnerId;
+    }
+    
+    // Delivery partner verification documents
+    match /delivery_partners/{partnerId}/verification/{allPaths=**} {
+      allow read: if request.auth != null && request.auth.uid == partnerId;
+      allow write: if request.auth != null && request.auth.uid == partnerId;
+    }
+    
+    // ========================================
+    // PUBLIC HEALTH CONTENT
+    // ========================================
+    // Public health articles and educational content
+    match /public/{allPaths=**} {
+      allow read: if true; // Anyone can view public content
+      allow write: if false; // Only admins can write (via admin panel)
+    }
+    
+    // Health articles images
+    match /public/articles/{allPaths=**} {
+      allow read: if true; // Anyone can view article images
+      allow write: if false; // Only admins can write
+    }
+    
+    // Wellness tips images
+    match /public/wellness_tips/{allPaths=**} {
+      allow read: if true; // Anyone can view wellness tip images
+      allow write: if false; // Only admins can write
+    }
+    
+    // Health category images
+    match /public/categories/{allPaths=**} {
+      allow read: if true; // Anyone can view category images
+      allow write: if false; // Only admins can write
+    }
+    
+    // ========================================
+    // DOCTOR CONTENT
+    // ========================================
+    // Doctor profile images and medical content
+    match /doctors/{doctorId}/{allPaths=**} {
+      allow read: if true; // Anyone can view doctor profiles
+      allow write: if false; // Only admins can write
+    }
+    
+    // Doctor profile images specifically
+    match /doctors/{doctorId}/profile/{allPaths=**} {
+      allow read: if true; // Anyone can view doctor profile images
+      allow write: if false; // Only admins can write
+    }
+    
+    // Doctor verification documents
+    match /doctors/{doctorId}/verification/{allPaths=**} {
+      allow read: if false; // Only admins can read verification docs
+      allow write: if false; // Only admins can write
+    }
+    
+    // ========================================
+    // ORDER-RELATED CONTENT
+    // ========================================
+    // Order proof of delivery images
+    match /orders/{orderId}/delivery_proof/{allPaths=**} {
+      allow read: if request.auth != null && (
+        resource.data.userId == request.auth.uid ||
+        resource.data.vendorId == request.auth.uid ||
+        resource.data.deliveryPartnerId == request.auth.uid
+      );
+      allow write: if request.auth != null && resource.data.deliveryPartnerId == request.auth.uid;
+    }
+    
+    // Order issue photos (if any)
+    match /orders/{orderId}/issues/{allPaths=**} {
+      allow read: if request.auth != null && (
+        resource.data.userId == request.auth.uid ||
+        resource.data.vendorId == request.auth.uid ||
+        resource.data.deliveryPartnerId == request.auth.uid
+      );
+      allow write: if request.auth != null && (
+        resource.data.userId == request.auth.uid ||
+        resource.data.deliveryPartnerId == request.auth.uid
+      );
+    }
+    
+    // ========================================
+    // TEMPORARY AND PROCESSING
+    // ========================================
+    // Temporary uploads (for processing)
+    match /temp/{allPaths=**} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Image processing cache
+    match /cache/{allPaths=**} {
+      allow read: if true; // Anyone can read cached images
+      allow write: if false; // Only system can write
+    }
+    
+    // ========================================
+    // SYSTEM AND ADMIN CONTENT
+    // ========================================
+    // System logos and branding
+    match /system/branding/{allPaths=**} {
+      allow read: if true; // Anyone can view branding
+      allow write: if false; // Only admins can write
+    }
+    
+    // Admin-only content
+    match /admin/{allPaths=**} {
+      allow read, write: if false; // Only admins via admin panel
+    }
+    
+    // ========================================
+    // NOTIFICATION CONTENT
+    // ========================================
+    // Notification images and attachments
+    match /notifications/{notificationId}/{allPaths=**} {
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow write: if false; // Only system can write
+    }
+    
+    // ========================================
+    // ANALYTICS AND REPORTS
+    // ========================================
+    // Analytics charts and reports
+    match /analytics/{analyticsId}/{allPaths=**} {
+      allow read: if request.auth != null && (
+        resource.data.userId == request.auth.uid ||
+        resource.data.vendorId == request.auth.uid
+      );
+      allow write: if false; // Only system can write
+    }
+    
+    // ========================================
+    // BACKUP AND ARCHIVE
+    // ========================================
+    // Backup files
+    match /backup/{allPaths=**} {
+      allow read, write: if false; // Only system can access
+    }
+    
+    // Archive content
+    match /archive/{allPaths=**} {
+      allow read: if request.auth != null; // Authenticated users can read archived content
+      allow write: if false; // Only system can write
+    }
+    
+    // ========================================
+    // DEFAULT RULE - DENY ALL OTHER ACCESS
+    // ========================================
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+} 

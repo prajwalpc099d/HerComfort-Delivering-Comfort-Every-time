@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="product_categories">
+        <item>Health &amp; Wellness</item>
+        <item>Beauty &amp; Personal Care</item>
+        <item>Feminine Hygiene</item>
+        <item>Nutrition &amp; Supplements</item>
+        <item>Fitness &amp; Exercise</item>
+        <item>Mental Health</item>
+        <item>Pregnancy &amp; Maternity</item>
+        <item>Medical Supplies</item>
+        <item>Other</item>
+    </string-array>
+</resources> 

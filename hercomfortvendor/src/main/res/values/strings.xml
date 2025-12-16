@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">HerComfort Vendor</string>
+    <string name="vendor_portal">Vendor Portal</string>
+    <string name="sign_in_to_manage">Sign in to manage your products and orders</string>
+</resources>

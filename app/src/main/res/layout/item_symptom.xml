@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="@drawable/bg_white_rounded"
+    android:layout_marginBottom="8dp">
+
+    <CheckBox
+        android:id="@+id/symptomCheckbox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Symptom Name"
+        android:textSize="16sp"
+        android:textColor="@color/black"
+        android:padding="8dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="32dp"
+        android:paddingEnd="16dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/severityText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Severity: Mild"
+            android:textSize="14sp"
+            android:textColor="@color/black"
+            android:layout_marginEnd="16dp" />
+
+        <SeekBar
+            android:id="@+id/severitySeekBar"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:max="3"
+            android:progress="1"
+            android:progressTint="#E91E63"
+            android:thumbTint="#E91E63" />
+
+    </LinearLayout>
+
+</LinearLayout> 

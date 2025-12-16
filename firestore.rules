@@ -1,0 +1,633 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ========================================
+    // HELPER FUNCTIONS
+    // ========================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isVendor(vendorId) {
+      return isAuthenticated() && request.auth.uid == vendorId;
+    }
+    
+    function isDeliveryPartner(partnerId) {
+      return isAuthenticated() && request.auth.uid == partnerId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.admin == true;
+    }
+    
+    function isValidDeliveryPartnerData() {
+      return request.resource.data.keys().hasAll(['fullName', 'email', 'phoneNumber', 'vehicleNumber']) &&
+             request.resource.data.fullName is string &&
+             request.resource.data.email is string &&
+             request.resource.data.phoneNumber is string &&
+             request.resource.data.vehicleNumber is string &&
+             request.resource.data.fullName.size() > 0 &&
+             request.resource.data.email.size() > 0 &&
+             request.resource.data.phoneNumber.size() >= 10;
+    }
+    
+    function isValidUserData() {
+      return request.resource.data.keys().hasAll(['name', 'email']) &&
+             request.resource.data.name is string &&
+             request.resource.data.email is string &&
+             request.resource.data.name.size() > 0 &&
+             request.resource.data.email.size() > 0;
+    }
+    
+    function isValidProductData() {
+      return request.resource.data.keys().hasAll(['name', 'price', 'category']) &&
+             request.resource.data.name is string &&
+             request.resource.data.price is number &&
+             request.resource.data.category is string &&
+             request.resource.data.name.size() > 0 &&
+             request.resource.data.price > 0;
+    }
+    
+    function isValidArticleData() {
+      return request.resource.data.keys().hasAll(['title', 'content', 'author', 'category']) &&
+             request.resource.data.title is string &&
+             request.resource.data.content is string &&
+             request.resource.data.author is string &&
+             request.resource.data.category is string &&
+             request.resource.data.title.size() > 0 &&
+             request.resource.data.content.size() > 0 &&
+             request.resource.data.author.size() > 0;
+    }
+    
+    function isValidPaymentMethodData() {
+      return request.resource.data.keys().hasAll(['userId', 'type', 'isDefault']) &&
+             request.resource.data.userId is string &&
+             request.resource.data.type is string &&
+             request.resource.data.isDefault is bool;
+    }
+    
+    function isValidAddressData() {
+      return request.resource.data.keys().hasAll(['userId', 'address', 'city', 'pincode']) &&
+             request.resource.data.userId is string &&
+             request.resource.data.address is string &&
+             request.resource.data.city is string &&
+             request.resource.data.pincode is string;
+    }
+    
+    function isValidAppointmentData() {
+      return request.resource.data.keys().hasAll(['userId', 'doctorId', 'appointmentDate']) &&
+             request.resource.data.userId is string &&
+             request.resource.data.doctorId is string &&
+             request.resource.data.appointmentDate is timestamp;
+    }
+    
+    function isValidNotificationData() {
+      return request.resource.data.keys().hasAll(['userId', 'title', 'message', 'type']) &&
+             request.resource.data.userId is string &&
+             request.resource.data.title is string &&
+             request.resource.data.message is string &&
+             request.resource.data.type is string;
+    }
+    
+    function isValidAnalyticsData() {
+      return request.resource.data.keys().hasAll(['userId', 'date', 'type']) &&
+             request.resource.data.userId is string &&
+             request.resource.data.date is timestamp &&
+             request.resource.data.type is string;
+    }
+    
+    function isValidHealthInsightData() {
+      return request.resource.data.keys().hasAll(['userId', 'insight', 'category']) &&
+             request.resource.data.userId is string &&
+             request.resource.data.insight is string &&
+             request.resource.data.category is string;
+    }
+    
+    function isValidMoodLogData() {
+      return request.resource.data.keys().hasAll(['userId', 'mood', 'date']) &&
+             request.resource.data.userId is string &&
+             request.resource.data.mood is string &&
+             request.resource.data.date is timestamp;
+    }
+    
+    function isValidPeriodLogData() {
+      return request.resource.data.keys().hasAll(['userId', 'date', 'symptoms']) &&
+             request.resource.data.userId is string &&
+             request.resource.data.date is timestamp &&
+             request.resource.data.symptoms is list;
+    }
+    
+    function isValidCycleSettingsData() {
+      return request.resource.data.keys().hasAll(['userId', 'cycleLength', 'periodLength']) &&
+             request.resource.data.userId is string &&
+             request.resource.data.cycleLength is number &&
+             request.resource.data.periodLength is number;
+    }
+    
+    function isValidCartData() {
+      return request.resource.data.keys().hasAll(['userId', 'items']) &&
+             request.resource.data.userId is string &&
+             request.resource.data.items is list;
+    }
+    
+    function isValidBookmarkData() {
+      return request.resource.data.keys().hasAll(['userId', 'itemId', 'type']) &&
+             request.resource.data.userId is string &&
+             request.resource.data.itemId is string &&
+             request.resource.data.type is string;
+    }
+    
+    function isValidChatbotData() {
+      return request.resource.data.keys().hasAll(['userId', 'message', 'timestamp']) &&
+             request.resource.data.userId is string &&
+             request.resource.data.message is string &&
+             request.resource.data.timestamp is timestamp;
+    }
+    
+    function isValidEarningsData() {
+      return request.resource.data.keys().hasAll(['deliveryPartnerId', 'amount', 'date']) &&
+             request.resource.data.deliveryPartnerId is string &&
+             request.resource.data.amount is number &&
+             request.resource.data.date is timestamp;
+    }
+    
+    function isValidLocationData() {
+      return request.resource.data.keys().hasAll(['userId', 'latitude', 'longitude', 'timestamp']) &&
+             request.resource.data.userId is string &&
+             request.resource.data.latitude is number &&
+             request.resource.data.longitude is number &&
+             request.resource.data.timestamp is timestamp;
+    }
+    
+    // ========================================
+    // USER MANAGEMENT
+    // ========================================
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+      allow create: if isAuthenticated() && request.auth.uid == userId && isValidUserData();
+
+      // User subcollections - users can manage their own data
+      match /cart/{document=**} { 
+        allow read, write: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidCartData();
+      }
+      match /period_logs/{document=**} { 
+        allow read, write: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidPeriodLogData();
+      }
+      match /bookmarks/{document=**} { 
+        allow read, write: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidBookmarkData();
+      }
+      match /chatbot/{document=**} { 
+        allow read, write: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidChatbotData();
+      }
+      match /symptoms/{document=**} { 
+        allow read, write: if isOwner(userId);
+      }
+      match /orders/{document=**} { 
+        allow read, write: if isOwner(userId);
+      }
+      match /cycle_settings/{document=**} { 
+        allow read, write: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidCycleSettingsData();
+      }
+      match /health_insights/{document=**} { 
+        allow read, write: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidHealthInsightData();
+      }
+      match /mood_logs/{document=**} { 
+        allow read, write: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidMoodLogData();
+      }
+      match /moods/{document=**} { 
+        allow read, write: if isOwner(userId);
+      }
+      match /profile/{document=**} { 
+        allow read, write: if isOwner(userId);
+      }
+      match /addresses/{document=**} { 
+        allow read, write: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidAddressData();
+      }
+      match /payment_methods/{document=**} { 
+        allow read, write: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidPaymentMethodData();
+      }
+      match /appointments/{document=**} { 
+        allow read, write: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidAppointmentData();
+      }
+      match /notifications/{document=**} { 
+        allow read, write: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidNotificationData();
+      }
+      match /health_articles/{document=**} { 
+        allow read, write: if isOwner(userId);
+      }
+      match /wellness_tips/{document=**} { 
+        allow read, write: if isOwner(userId);
+      }
+      match /analytics/{document=**} { 
+        allow read, write: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidAnalyticsData();
+      }
+      match /earnings/{document=**} { 
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // ========================================
+    // VENDOR MANAGEMENT
+    // ========================================
+    match /vendors/{vendorId} {
+      allow read: if true; // Anyone can read vendor information for product display
+      allow write: if isVendor(vendorId);
+      allow create: if isAuthenticated() && request.auth.uid == vendorId;
+
+      // Vendor's Inventory - Allow public read access for users
+      match /products/{productId} {
+        allow read: if true; // Anyone can view vendor products
+        allow write: if isVendor(vendorId);
+        allow create: if isVendor(vendorId) && isValidProductData();
+      }
+
+      // Vendor's Orders
+      match /orders/{orderId} {
+        allow read, write: if isVendor(vendorId);
+      }
+
+      // Vendor's Delivery Assignments
+      match /delivery_assignments/{orderId} {
+        allow read, write: if isVendor(vendorId);
+      }
+
+      // Vendor's Analytics
+      match /analytics/{document=**} {
+        allow read, write: if isVendor(vendorId);
+        allow create: if isVendor(vendorId) && isValidAnalyticsData();
+      }
+
+      // Vendor's Notifications
+      match /notifications/{document=**} {
+        allow read, write: if isVendor(vendorId);
+        allow create: if isVendor(vendorId) && isValidNotificationData();
+      }
+
+      // Vendor's Profile
+      match /profile/{document=**} {
+        allow read, write: if isVendor(vendorId);
+      }
+      
+      // Vendor's Earnings
+      match /earnings/{document=**} {
+        allow read, write: if isVendor(vendorId);
+        allow create: if isVendor(vendorId) && isValidEarningsData();
+      }
+    }
+
+    // ========================================
+    // DELIVERY PARTNER MANAGEMENT
+    // ========================================
+    match /delivery_partners/{partnerId} {
+      // Allow delivery partners to create their own profile during registration
+      allow create: if isAuthenticated() && request.auth.uid == partnerId && isValidDeliveryPartnerData();
+      
+      // Allow delivery partners to read their own profile
+      allow read: if isAuthenticated() && request.auth.uid == partnerId;
+      
+      // Allow delivery partners to update their own profile
+      allow update: if isAuthenticated() && request.auth.uid == partnerId;
+      
+      // Allow vendors to read delivery partner profiles for assignment
+      allow read: if isAuthenticated(); // Authenticated users (vendors) can read
+      
+      // Allow admins to read/write all delivery partner profiles
+      allow read, write: if isAdmin();
+      
+      // Allow creation during registration (more permissive)
+      allow create: if isAuthenticated() && isValidDeliveryPartnerData();
+
+      // Partner's Orders
+      match /orders/{orderId} {
+        allow read, write: if isDeliveryPartner(partnerId);
+      }
+
+      // Partner's Earnings
+      match /earnings/{document=**} {
+        allow read, write: if isDeliveryPartner(partnerId);
+        allow create: if isDeliveryPartner(partnerId) && isValidEarningsData();
+      }
+
+      // Partner's Notifications
+      match /notifications/{document=**} {
+        allow read, write: if isDeliveryPartner(partnerId);
+        allow create: if isDeliveryPartner(partnerId) && isValidNotificationData();
+      }
+
+      // Partner's Profile
+      match /profile/{document=**} {
+        allow read, write: if isDeliveryPartner(partnerId);
+      }
+
+      // Partner's Location Tracking
+      match /location/{document=**} {
+        allow read, write: if isDeliveryPartner(partnerId);
+        allow create: if isDeliveryPartner(partnerId) && isValidLocationData();
+      }
+      
+      // Partner's Verification Documents
+      match /verification/{document=**} {
+        allow read, write: if isDeliveryPartner(partnerId);
+      }
+      
+      // Partner's Documents
+      match /documents/{document=**} {
+        allow read, write: if isDeliveryPartner(partnerId);
+      }
+      
+      // Partner's Banking Information
+      match /banking/{document=**} {
+        allow read, write: if isDeliveryPartner(partnerId);
+      }
+    }
+
+    // ========================================
+    // PRODUCT MANAGEMENT - FIXED PERMISSIONS
+    // ========================================
+    // Public Product Access (for users to view products)
+    match /vendors/{vendorId}/products/{productId} {
+      allow read: if true; // Anyone can view products
+      allow write: if isVendor(vendorId);
+      allow create: if isVendor(vendorId) && isValidProductData();
+    }
+
+    // Global Product Access (for shopping) - Legacy support
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isAuthenticated() && resource.data.vendorId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.vendorId == request.auth.uid;
+      // Allow admins to read/write all products
+      allow read, write: if isAdmin();
+    }
+
+    // ========================================
+    // ORDER MANAGEMENT - FIXED PERMISSIONS
+    // ========================================
+    // Global Order Management (user orders)
+    match /orders/{orderId} {
+      // Allow users to create orders with their userId
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      // Allow users to read/write their own orders
+      allow read, update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      // Vendors can read/write orders they're responsible for
+      allow read, write: if isAuthenticated() && resource.data.vendorId == request.auth.uid;
+      // Delivery partners can read/write orders assigned to them
+      allow read, write: if isAuthenticated() && resource.data.deliveryPartnerId == request.auth.uid;
+      // Allow admins to read/write all orders
+      allow read, write: if isAdmin();
+    }
+
+    // ========================================
+    // DELIVERY ASSIGNMENT MANAGEMENT
+    // ========================================
+    // Global Delivery Assignments (for order delivery management)
+    match /delivery_assignments/{assignmentId} {
+      // Allow vendors to create assignments for their orders
+      allow create: if isAuthenticated() && 
+        request.resource.data.orderId != null && 
+        exists(/databases/$(database)/documents/orders/$(request.resource.data.orderId)) &&
+        get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.vendorId == request.auth.uid;
+      
+      // Allow vendors to read/write their own assignments
+      allow read, write: if isAuthenticated() && 
+        resource.data.orderId != null && 
+        exists(/databases/$(database)/documents/orders/$(resource.data.orderId)) &&
+        get(/databases/$(database)/documents/orders/$(resource.data.orderId)).data.vendorId == request.auth.uid;
+      
+      // Allow delivery partners to read their own assignments
+      allow read: if isAuthenticated() && 
+        resource.data.deliveryPartnerId == request.auth.uid;
+      
+      // Allow delivery partners to update assignment status
+      allow update: if isAuthenticated() && 
+        resource.data.deliveryPartnerId == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'deliveryDate', 'deliveryNotes', 'currentLocation']);
+      
+      // Allow admins to read/write all assignments
+      allow read, write: if isAdmin();
+    }
+
+    // ========================================
+    // ARTICLE MANAGEMENT - ENHANCED FOR USER PUBLISHING
+    // ========================================
+    // Public Article Access (for health articles)
+    match /articles/{articleId} {
+      allow read: if true; // Anyone can read published articles
+      // Allow authenticated users to create articles
+      allow create: if isAuthenticated() && isValidArticleData();
+      // Allow authors to update their own articles
+      allow update: if isAuthenticated() && resource.data.authorId == request.auth.uid;
+      // Allow admins to manage all articles
+      allow read, write: if isAdmin();
+    }
+
+    // ========================================
+    // PUBLIC HEALTH CONTENT
+    // ========================================
+    // Public Doctor Access (for doctor finder)
+    match /doctors/{doctorId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Public Health Categories
+    match /health_categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Public Wellness Tips
+    match /wellness_tips/{tipId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Public Symptoms Collection
+    match /symptoms/{symptomId} {
+      allow read: if true; // Public read for symptom definitions
+      allow write: if isAdmin();
+    }
+
+    // ========================================
+    // APPOINTMENT MANAGEMENT
+    // ========================================
+    match /appointments/{appointmentId} {
+      allow read, write: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      // Doctors can read appointments assigned to them
+      allow read: if isAuthenticated() && resource.data.doctorId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidAppointmentData();
+    }
+
+    // ========================================
+    // NOTIFICATION MANAGEMENT
+    // ========================================
+    match /notifications/{notificationId} {
+      allow read, write: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      // Vendors can read notifications for their orders
+      allow read: if isAuthenticated() && resource.data.vendorId == request.auth.uid;
+      // Delivery partners can read notifications for their assignments
+      allow read: if isAuthenticated() && resource.data.deliveryPartnerId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidNotificationData();
+    }
+
+    // ========================================
+    // ANALYTICS AND INSIGHTS
+    // ========================================
+    match /analytics/{analyticsId} {
+      // Users can read their own analytics
+      allow read, write: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      // Vendors can read their own analytics
+      allow read, write: if isAuthenticated() && resource.data.vendorId == request.auth.uid;
+      allow create: if isAuthenticated() && 
+        ((resource.data.userId == request.auth.uid) || (resource.data.vendorId == request.auth.uid)) && 
+        isValidAnalyticsData();
+    }
+
+    // ========================================
+    // HEALTH INSIGHTS
+    // ========================================
+    match /health_insights/{insightId} {
+      // Users can read their own insights
+      allow read, write: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidHealthInsightData();
+    }
+
+    // ========================================
+    // MOOD TRACKING
+    // ========================================
+    match /mood_logs/{logId} {
+      allow read, write: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidMoodLogData();
+    }
+
+    match /moods/{moodId} {
+      allow read, write: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    // ========================================
+    // PERIOD TRACKING
+    // ========================================
+    match /period_logs/{logId} {
+      allow read, write: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidPeriodLogData();
+    }
+
+    // ========================================
+    // CYCLE SETTINGS
+    // ========================================
+    match /cycle_settings/{settingId} {
+      allow read, write: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidCycleSettingsData();
+    }
+
+    // ========================================
+    // PAYMENT METHODS
+    // ========================================
+    match /payment_methods/{methodId} {
+      allow read, write: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidPaymentMethodData();
+    }
+
+    // ========================================
+    // ADDRESSES
+    // ========================================
+    match /addresses/{addressId} {
+      allow read, write: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidAddressData();
+    }
+
+    // ========================================
+    // CART MANAGEMENT
+    // ========================================
+    match /cart/{cartId} {
+      allow read, write: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidCartData();
+    }
+
+    // ========================================
+    // BOOKMARKS
+    // ========================================
+    match /bookmarks/{bookmarkId} {
+      allow read, write: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidBookmarkData();
+    }
+
+    // ========================================
+    // CHATBOT CONVERSATIONS
+    // ========================================
+    match /chatbot/{conversationId} {
+      allow read, write: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidChatbotData();
+    }
+
+    // ========================================
+    // EARNINGS (for delivery partners)
+    // ========================================
+    match /earnings/{earningId} {
+      allow read, write: if isAuthenticated() && resource.data.deliveryPartnerId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.deliveryPartnerId == request.auth.uid && isValidEarningsData();
+    }
+
+    // ========================================
+    // LOCATION TRACKING
+    // ========================================
+    match /locations/{locationId} {
+      // Users can track their own location for delivery
+      allow read, write: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      // Delivery partners can update their location
+      allow read, write: if isAuthenticated() && resource.data.deliveryPartnerId == request.auth.uid;
+      allow create: if isAuthenticated() && 
+        ((request.resource.data.userId == request.auth.uid) || (request.resource.data.deliveryPartnerId == request.auth.uid)) && 
+        isValidLocationData();
+    }
+
+    // ========================================
+    // ADMIN-ONLY COLLECTIONS
+    // ========================================
+    // System settings and configurations
+    match /system_settings/{settingId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Admin users
+    match /admins/{adminId} {
+      allow read, write: if isAdmin();
+    }
+    
+    // System logs
+    match /system_logs/{logId} {
+      allow read, write: if isAdmin();
+    }
+    
+    // User reports and feedback
+    match /reports/{reportId} {
+      allow read: if isAdmin();
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    // ========================================
+    // DEFAULT RULE - DENY ALL OTHER ACCESS
+    // ========================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+} 

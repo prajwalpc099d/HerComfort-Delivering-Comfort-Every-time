@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">HerComfortApp</string>
+    <string name="app_logo">App Logo</string>
+    <string name="default_web_client_id">398283753133-8a6403kqcinbf9a2dmfsirk86k3eso7n.apps.googleusercontent.com</string>
+    
+    <string-array name="blood_types">
+        <item>A+</item>
+        <item>A-</item>
+        <item>B+</item>
+        <item>B-</item>
+        <item>AB+</item>
+        <item>AB-</item>
+        <item>O+</item>
+        <item>O-</item>
+    </string-array>
+
+    <string-array name="article_categories">
+        <item>Health Tips</item>
+        <item>Pain Management</item>
+        <item>Nutrition</item>
+        <item>Health Conditions</item>
+        <item>Mental Health</item>
+        <item>Fitness</item>
+        <item>Hygiene</item>
+        <item>Personal Stories</item>
+        <item>Expert Advice</item>
+        <item>Research &amp; Studies</item>
+    </string-array>
+</resources>

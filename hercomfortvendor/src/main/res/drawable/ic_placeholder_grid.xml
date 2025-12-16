@@ -1,0 +1,25 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+
+    <!-- Grid lines -->
+    <path
+        android:pathData="M0,0 L100,0 L100,100 L0,100 Z"
+        android:strokeColor="#E0E0E0"
+        android:strokeWidth="1"
+        android:fillColor="#FAFAFA"/>
+
+    <!-- Placeholder icon -->
+    <path
+        android:pathData="M30,30 L70,30 L70,70 L30,70 Z"
+        android:strokeColor="#FF69B4"
+        android:strokeWidth="2"
+        android:fillColor="#10FF69B4"/>
+    <path
+        android:pathData="M35,35 L65,35 L65,65 L35,65 Z"
+        android:strokeColor="#FF69B4"
+        android:strokeWidth="1"
+        android:fillColor="#20FF69B4"/>
+</vector>

@@ -1,0 +1,84 @@
+{
+  "project_info": {
+    "project_number": "398283753133",
+    "project_id": "hercomfortapp",
+    "storage_bucket": "hercomfortapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:398283753133:android:685e61301ef3d5ef142824",
+        "android_client_info": {
+          "package_name": "com.prajwalkulkarni.hercomfortapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "398283753133-6roc7h3n3fs4e94io5ll3vf8ru9k5fng.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.prajwalkulkarni.hercomfortapp",
+            "certificate_hash": "c492d9a27dfa7d0aa41acc66b428c2813cca6f09"
+          }
+        },
+        {
+          "client_id": "398283753133-8a6403kqcinbf9a2dmfsirk86k3eso7n.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBPPtbaHMzzc-U07V6P4LdVFn8ET8fLWlc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "398283753133-8a6403kqcinbf9a2dmfsirk86k3eso7n.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:398283753133:android:vendor_app_id",
+        "android_client_info": {
+          "package_name": "com.prajwalkulkarni.hercomfortvendor"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "398283753133-6roc7h3n3fs4e94io5ll3vf8ru9k5fng.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.prajwalkulkarni.hercomfortvendor",
+            "certificate_hash": "c492d9a27dfa7d0aa41acc66b428c2813cca6f09"
+          }
+        },
+        {
+          "client_id": "398283753133-8a6403kqcinbf9a2dmfsirk86k3eso7n.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBPPtbaHMzzc-U07V6P4LdVFn8ET8fLWlc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "398283753133-8a6403kqcinbf9a2dmfsirk86k3eso7n.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

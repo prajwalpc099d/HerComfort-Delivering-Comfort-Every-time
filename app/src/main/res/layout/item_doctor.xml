@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/doctorCard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="4dp"
+    android:backgroundTint="@color/white">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="16dp">
+
+        <!-- Doctor Image -->
+        <ImageView
+            android:id="@+id/doctorImage"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:scaleType="centerCrop"
+            android:background="#F5F5F5"
+            android:src="@drawable/ic_placeholder_grid" />
+
+        <!-- Doctor Info -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="16dp">
+
+            <TextView
+                android:id="@+id/doctorName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Dr. Sarah Johnson"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@color/black" />
+
+            <TextView
+                android:id="@+id/doctorSpecialization"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Gynecologist"
+                android:textSize="14sp"
+                android:textColor="#E91E63"
+                android:layout_marginTop="2dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="8dp">
+
+                <TextView
+                    android:id="@+id/doctorRating"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="★ 4.8"
+                    android:textSize="12sp"
+                    android:textColor="#FF9800"
+                    android:layout_marginEnd="12dp" />
+
+                <TextView
+                    android:id="@+id/doctorDistance"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="2.5 km"
+                    android:textSize="12sp"
+                    android:textColor="@color/black"
+                    android:alpha="0.7"
+                    android:layout_marginEnd="12dp" />
+
+                <TextView
+                    android:id="@+id/doctorAvailability"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Available Today"
+                    android:textSize="12sp"
+                    android:textColor="#4CAF50"
+                    android:background="#E8F5E8"
+                    android:padding="2dp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/doctorDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Specializes in menstrual disorders and reproductive health"
+                android:textSize="12sp"
+                android:textColor="@color/black"
+                android:alpha="0.7"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:layout_marginTop="8dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    android:id="@+id/consultationFee"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="₹800"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="#E91E63" />
+
+                <Button
+                    android:id="@+id/bookAppointmentButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:text="Book Appointment"
+                    android:textSize="12sp"
+                    android:textColor="@color/white"
+                    android:background="@drawable/bg_rounded_button" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</androidx.cardview.widget.CardView> 
